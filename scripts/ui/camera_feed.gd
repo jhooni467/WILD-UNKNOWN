@@ -18,6 +18,7 @@ func _ready() -> void:
     clip_contents = true
     feed_viewport = SubViewport.new()
     feed_viewport.size = Vector2i(1280, 720)
+    feed_viewport.own_world_3d = true
     feed_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
     add_child(feed_viewport)
 
