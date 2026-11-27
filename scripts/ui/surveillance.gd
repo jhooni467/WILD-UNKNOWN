@@ -9,7 +9,7 @@ const AMBER := Color("#dfb36c")
 const PANEL := Color(0.035, 0.052, 0.038, 0.97)
 const CAMERA_INFO := {
 	"CAM-01": {"name":"CHARCA OESTE", "subtitle":"Planicie de cebras"},
-	"CAM-02": {"name":"CORREDOR DE ACACIAS", "subtitle":"Zona de jirafas"},
+	"CAM-02": {"name":"ACACIAS", "subtitle":"Zona de jirafas"},
 	"CAM-03": {"name":"LOMA NORTE", "subtitle":"Vista general de la sabana"}
 }
 
@@ -48,7 +48,7 @@ func _build_interface() -> void:
 	header.add_theme_constant_override("separation", 17)
 	layout.add_child(header)
 
-	var back := _button("←  VOLVER", false)
+	var back := _button("CERRAR MONITOR", false)
 	back.custom_minimum_size = Vector2(170, 54)
 	back.pressed.connect(_return_to_field)
 	header.add_child(back)
@@ -57,13 +57,13 @@ func _build_interface() -> void:
 	title_column.alignment = BoxContainer.ALIGNMENT_CENTER
 	title_column.add_theme_constant_override("separation", 1)
 	header.add_child(title_column)
-	title_column.add_child(_label("CÁMARAS DE OBSERVACIÓN", 22, IVORY, true))
-	title_column.add_child(_label("SECTOR A · SABANA", 14, MUTED, true))
+	title_column.add_child(_label("MONITOR DE CAMPO", 22, IVORY, true))
+	title_column.add_child(_label("UNIDAD DE OBSERVACIÓN · SECTOR A", 14, MUTED, true))
 
 	var header_spacer := Control.new()
 	header_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(header_spacer)
-	header.add_child(_label("●  RED ACTIVA", 16, Color("#b7d18e"), true))
+	header.add_child(_label("●  CONEXIÓN ESTABLE", 16, Color("#b7d18e"), true))
 
 	var feed_shell := PanelContainer.new()
 	feed_shell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -72,7 +72,7 @@ func _build_interface() -> void:
 	layout.add_child(feed_shell)
 
 	feed = WildlifeCameraFeedScript.new()
-	feed.custom_minimum_size = Vector2(0, 460)
+	feed.custom_minimum_size = Vector2(0, 500)
 	feed.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	feed.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	feed_shell.add_child(feed)
