@@ -67,10 +67,38 @@ func _build_ground() -> void:
     var ground := MeshInstance3D.new()
     ground.name = "Terrain"
     ground.mesh = surface.commit()
-    var ground_material := StandardMaterial3D.new()
-    ground_material.vertex_color_use_as_albedo = true
-    ground_material.roughness = 1.0
-    ground_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+    var ground_shader := Shader.new()
+    ground_shader.code = """
+shader_type spatial;
+varying vec3 world_position;
+float hash_noise(vec2 p) {
+    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+float value_noise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    float a = hash_noise(i);
+    float b = hash_noise(i + vec2(1.0, 0.0));
+    float c = hash_noise(i + vec2(0.0, 1.0));
+    float d = hash_noise(i + vec2(1.0, 1.0));
+    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+void vertex() {
+    world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+void fragment() {
+    float broad = value_noise(world_position.xz * 0.16);
+    float grain = value_noise(world_position.xz * 2.6);
+    float dry_variation = sin(world_position.x * 0.52 + sin(world_position.z * 0.31) * 2.0) * 0.025;
+    vec3 soil = COLOR.rgb;
+    soil = mix(soil, vec3(0.48, 0.39, 0.25), smoothstep(0.52, 0.82, broad) * 0.24);
+    ALBEDO = soil * (0.88 + grain * 0.16) + vec3(dry_variation);
+    ROUGHNESS = 0.98;
+}
+"""
+    var ground_material := ShaderMaterial.new()
+    ground_material.shader = ground_shader
     ground.material_override = ground_material
     ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     add_child(ground)
@@ -278,7 +306,6 @@ func _create_trail_camera(origin: Vector3, target: Vector3) -> void:
     mount.add_child(lens)
 
 func _spawn_first_wildlife() -> void:
-    var animal_script = preload("res://scripts/animals/wildlife_animal.gd")
     var placements: Array[Dictionary] = [
         {"species":"giraffe", "position":Vector3(10.0, 0.0, -8.0), "id":"GIR-001"},
         {"species":"giraffe", "position":Vector3(15.0, 0.0, -2.0), "id":"GIR-002"},
@@ -288,8 +315,7 @@ func _spawn_first_wildlife() -> void:
         {"species":"zebra", "position":Vector3(-1.0, 0.0, 8.0), "id":"ZEB-004"}
     ]
     for item in placements:
-        var animal := Node3D.new()
-        animal.set_script(animal_script)
+        var animal: WildlifeAnimal = WildlifeAnimal.new()
         animal.species = item["species"]
         animal.animal_id = item["id"]
         var animal_position: Vector3 = item["position"]
