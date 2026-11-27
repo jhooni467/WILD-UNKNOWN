@@ -12,13 +12,16 @@ var notes_panel: PanelContainer
 
 func _ready() -> void:
     DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
-    add_child(SavannaWorld.new())
-    _create_player()
+    var savanna := SavannaWorld.new()
+    add_child(savanna)
+    var terrain := savanna.get_node("Terrain") as MeshInstance3D
+    terrain.create_trimesh_collision()
+    _create_player(savanna)
     _create_hud()
 
-func _create_player() -> void:
+func _create_player(savanna: SavannaWorld) -> void:
     player = FieldPlayer.new()
-    player.position = Vector3(0, 0.15, 22.0)
+    player.position = Vector3(0, savanna.ground_height(0.0, 22.0), 22.0)
     var collision := CollisionShape3D.new()
     var capsule := CapsuleShape3D.new()
     capsule.radius = 0.38
