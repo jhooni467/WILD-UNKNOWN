@@ -22,6 +22,7 @@ func _build_backdrop() -> void:
 
     var viewport := SubViewport.new()
     viewport.size = Vector2i(1600, 900)
+    viewport.own_world_3d = true
     viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
     container.add_child(viewport)
     viewport.add_child(SavannaWorld.new())
