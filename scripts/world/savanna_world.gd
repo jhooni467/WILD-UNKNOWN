@@ -113,7 +113,12 @@ func _add_ground_vertex(surface: SurfaceTool, vertex: Vector3, x: float, z: floa
     surface.add_vertex(vertex)
 
 func _height_at(x: float, z: float) -> float:
-    return sin(x * 0.048) * 0.68 + cos(z * 0.052) * 0.58 + sin((x + z) * 0.024) * 0.48
+    var natural_height := sin(x * 0.048) * 0.68 + cos(z * 0.052) * 0.58 + sin((x + z) * 0.024) * 0.48
+    var pond_height := sin(-2.0 * 0.048) * 0.68 + cos(4.0 * 0.052) * 0.58 + sin(2.0 * 0.024) * 0.48
+    var distance_to_pond := Vector2(x + 2.0, z - 4.0).length()
+    var blend := clampf((distance_to_pond - 7.0) / 9.0, 0.0, 1.0)
+    blend = blend * blend * (3.0 - 2.0 * blend)
+    return lerpf(pond_height, natural_height, blend)
 
 func ground_height(x: float, z: float) -> float:
     return _height_at(x, z)
