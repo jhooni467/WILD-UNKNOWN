@@ -18,7 +18,9 @@ window/size/window_width_override=1920
 window/size/window_height_override=1080
 window/size/mode=3
 window/stretch/mode="canvas_items"
-window/handheld/orientation=1
+window/stretch/aspect="expand"
+window/energy_saving/keep_screen_on=true
+window/handheld/orientation=0
 
 [rendering]
 renderer/rendering_method="mobile"
