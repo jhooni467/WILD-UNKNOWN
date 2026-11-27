@@ -144,10 +144,8 @@ func _build_waterhole() -> void:
     water.mesh = water_mesh
     water.position = Vector3(-2.0, water_level + 0.035, 4.0)
     water.scale = Vector3(1.0, 0.28, 0.70)
-    var water_material := _material(Color(0.18, 0.30, 0.28), 0.22)
-    water_material.metallic = 0.16
-    water_material.emission_enabled = true
-    water_material.emission = Color(0.025, 0.055, 0.046)
+    var water_material := ShaderMaterial.new()
+    water_material.shader = load("res://shaders/water_surface.gdshader")
     water.material_override = water_material
     add_child(water)
 
@@ -179,10 +177,8 @@ func _build_grass() -> void:
     blade_builder.add_vertex(Vector3(0.0, 0.66, 0.0))
     blade_builder.generate_normals()
     var blade_mesh := blade_builder.commit()
-    var blade_material := StandardMaterial3D.new()
-    blade_material.vertex_color_use_as_albedo = true
-    blade_material.roughness = 1.0
-    blade_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+    var blade_material := ShaderMaterial.new()
+    blade_material.shader = load("res://shaders/grass_wind.gdshader")
     blade_mesh.surface_set_material(0, blade_material)
 
     var multi_mesh := MultiMesh.new()
