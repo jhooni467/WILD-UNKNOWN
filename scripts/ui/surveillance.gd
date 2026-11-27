@@ -1,6 +1,6 @@
 extends Control
 
-const CameraFeed = preload("res://scripts/ui/camera_feed.gd")
+const WildlifeCameraFeedScript = preload("res://scripts/ui/camera_feed.gd")
 const MainMenuScene = "res://scenes/ui/main_menu.tscn"
 const FieldScene = "res://scenes/world/savanna_field.tscn"
 
@@ -120,7 +120,7 @@ func _build_interface() -> void:
     feed_margin.add_theme_constant_override("margin_top", 5)
     feed_margin.add_theme_constant_override("margin_bottom", 5)
     feed_shell.add_child(feed_margin)
-    feed = CameraFeed.new()
+    feed = WildlifeCameraFeedScript.new()
     feed.custom_minimum_size = Vector2(0, 540)
     feed.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     feed.size_flags_vertical = Control.SIZE_EXPAND_FILL
