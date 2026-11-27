@@ -202,7 +202,8 @@ func _build_acacia_line() -> void:
         Vector3(-25, 0, -20), Vector3(-14, 0, -30), Vector3(6, 0, -27),
         Vector3(22, 0, -24), Vector3(33, 0, -7), Vector3(27, 0, 17),
         Vector3(13, 0, 29), Vector3(-19, 0, 25), Vector3(-34, 0, 8),
-        Vector3(-31, 0, -5), Vector3(2, 0, -41)
+        Vector3(-31, 0, -5), Vector3(2, 0, -41),
+        Vector3(7, 0, -13), Vector3(20, 0, -7), Vector3(21, 0, 3)
     ]
     for tree_position in positions:
         tree_position.y = _height_at(tree_position.x, tree_position.z)
