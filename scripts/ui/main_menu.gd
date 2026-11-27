@@ -1,11 +1,10 @@
 extends Control
 
 const SavannaWorld = preload("res://scripts/world/savanna_world.gd")
-const SurveillanceScene = "res://scenes/ui/surveillance.tscn"
 const FieldScene = "res://scenes/world/savanna_field.tscn"
 
 const IVORY := Color("#f0eadb")
-const MUTED := Color("#c4c3ad")
+const MUTED := Color("#cbc8b7")
 const AMBER := Color("#dfb36c")
 
 func _ready() -> void:
@@ -21,7 +20,7 @@ func _build_backdrop() -> void:
 	add_child(container)
 
 	var viewport := SubViewport.new()
-	viewport.size = Vector2i(1600, 900)
+	viewport.size = Vector2i(1280, 720)
 	viewport.own_world_3d = true
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	container.add_child(viewport)
@@ -29,15 +28,15 @@ func _build_backdrop() -> void:
 
 	var camera := Camera3D.new()
 	viewport.add_child(camera)
-	camera.position = Vector3(1.0, 9.5, 34.0)
-	camera.look_at(Vector3(0.0, 3.8, -1.0), Vector3.UP)
-	camera.fov = 54.0
+	camera.position = Vector3(0.0, 9.0, 34.0)
+	camera.look_at(Vector3(0.0, 3.3, -5.0), Vector3.UP)
+	camera.fov = 52.0
 	camera.make_current()
 
 	var shade := ColorRect.new()
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	shade.color = Color(0.012, 0.023, 0.015, 0.30)
+	shade.color = Color(0.012, 0.022, 0.014, 0.35)
 	add_child(shade)
 
 	var gradient := ColorRect.new()
@@ -47,10 +46,10 @@ func _build_backdrop() -> void:
 	shader.code = """
 shader_type canvas_item;
 void fragment() {
-	float left = 1.0 - smoothstep(0.12, 0.82, UV.x);
+	float left = 1.0 - smoothstep(0.08, 0.82, UV.x);
 	float lower = smoothstep(0.58, 1.0, UV.y);
 	vec3 tone = vec3(0.012, 0.022, 0.014);
-	float alpha = clamp(0.18 + left * 0.68 + lower * 0.12, 0.0, 0.86);
+	float alpha = clamp(0.20 + left * 0.69 + lower * 0.15, 0.0, 0.88);
 	COLOR = vec4(tone, alpha);
 }
 """
@@ -62,24 +61,24 @@ void fragment() {
 func _build_ui() -> void:
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", 68)
-	margin.add_theme_constant_override("margin_right", 48)
-	margin.add_theme_constant_override("margin_top", 38)
-	margin.add_theme_constant_override("margin_bottom", 26)
+	margin.add_theme_constant_override("margin_left", 74)
+	margin.add_theme_constant_override("margin_right", 52)
+	margin.add_theme_constant_override("margin_top", 42)
+	margin.add_theme_constant_override("margin_bottom", 28)
 	add_child(margin)
 
 	var layout := VBoxContainer.new()
-	layout.add_theme_constant_override("separation", 16)
+	layout.add_theme_constant_override("separation", 12)
 	margin.add_child(layout)
 
 	var header := HBoxContainer.new()
-	header.custom_minimum_size.y = 76
+	header.custom_minimum_size.y = 78
 	header.add_theme_constant_override("separation", 14)
 	layout.add_child(header)
 
 	var logo := TextureRect.new()
 	logo.texture = load("res://assets/branding/wild_unknown_logo.svg")
-	logo.custom_minimum_size = Vector2(66, 66)
+	logo.custom_minimum_size = Vector2(72, 72)
 	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	header.add_child(logo)
@@ -88,98 +87,82 @@ func _build_ui() -> void:
 	brand.alignment = BoxContainer.ALIGNMENT_CENTER
 	brand.add_theme_constant_override("separation", 0)
 	header.add_child(brand)
-	brand.add_child(_label("WILD UNKNOWN", 30, IVORY, true))
-	brand.add_child(_label("RESERVA NATURAL · SECTOR A", 14, MUTED, true))
+	brand.add_child(_label("WILD UNKNOWN", 31, IVORY, true))
+	brand.add_child(_label("RESERVA DE VIDA SILVESTRE", 14, MUTED, true))
 
-	var header_spacer := Control.new()
-	header_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(header_spacer)
-	header.add_child(_label("SABANA  /  01", 15, IVORY, true))
-
-	var body := HBoxContainer.new()
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	layout.add_child(body)
-
-	var content := VBoxContainer.new()
-	content.custom_minimum_size.x = 560
-	content.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	content.alignment = BoxContainer.ALIGNMENT_CENTER
-	content.add_theme_constant_override("separation", 17)
-	body.add_child(content)
-
-	content.add_child(_label("UNA RESERVA POR DESCUBRIR", 16, AMBER, true))
-
-	var headline := _label("La naturaleza\nno sigue un guion.", 52, IVORY, true)
-	headline.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	content.add_child(headline)
-
-	var description := _label("Explora la sabana, observa a sus habitantes y descubre lo que ocurre cuando nadie está mirando.", 20, MUTED)
-	description.custom_minimum_size.x = 500
-	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	content.add_child(description)
+	var right_space := Control.new()
+	right_space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(right_space)
+	header.add_child(_label("SECTOR A  /  CHIAPAS", 15, IVORY, true))
 
 	var spacer := Control.new()
-	spacer.custom_minimum_size.y = 10
-	content.add_child(spacer)
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	layout.add_child(spacer)
 
-	var play_button := _action_button("EXPLORAR LA RESERVA", true)
-	play_button.custom_minimum_size = Vector2(390, 68)
-	play_button.pressed.connect(_open_field)
-	content.add_child(play_button)
+	var intro := VBoxContainer.new()
+	intro.custom_minimum_size.x = 650
+	intro.add_theme_constant_override("separation", 15)
+	layout.add_child(intro)
+	intro.add_child(_label("TU PRIMER TURNO COMIENZA AHORA", 16, AMBER, true))
 
-	var camera_button := _action_button("OBSERVAR CÁMARAS", false)
-	camera_button.custom_minimum_size = Vector2(390, 62)
-	camera_button.pressed.connect(_open_surveillance)
-	content.add_child(camera_button)
+	var headline := _label("La reserva está\ndespertando.", 54, IVORY, true)
+	headline.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	intro.add_child(headline)
+
+	var description := _label("Recorre el sector, conoce a sus habitantes y mantente atento a lo que sucede más allá de los senderos.", 20, MUTED)
+	description.custom_minimum_size.x = 590
+	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	intro.add_child(description)
+
+	var start := Button.new()
+	start.text = "COMENZAR TURNO     →"
+	start.custom_minimum_size = Vector2(390, 72)
+	start.focus_mode = Control.FOCUS_NONE
+	start.add_theme_font_size_override("font_size", 20)
+	start.add_theme_color_override("font_color", IVORY)
+	start.add_theme_color_override("font_hover_color", Color.WHITE)
+	start.add_theme_stylebox_override("normal", _panel_style(Color(0.16, 0.22, 0.13, 0.97), Color(0.88, 0.71, 0.44, 0.86)))
+	start.add_theme_stylebox_override("hover", _panel_style(Color(0.22, 0.29, 0.17, 0.99), Color(0.96, 0.79, 0.51, 0.98)))
+	start.add_theme_stylebox_override("pressed", _panel_style(Color(0.10, 0.15, 0.09, 1.0), AMBER))
+	start.pressed.connect(_start_shift)
+	intro.add_child(start)
+
+	var bottom_spacer := Control.new()
+	bottom_spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	layout.add_child(bottom_spacer)
 
 	var footer := HBoxContainer.new()
-	footer.custom_minimum_size.y = 22
+	footer.custom_minimum_size.y = 24
 	layout.add_child(footer)
-	footer.add_child(_label("WILD UNKNOWN", 13, Color("#b0b39f"), true))
+	footer.add_child(_label("PRIMERA RONDA  ·  SABANA", 13, Color("#b0b39f"), true))
 	var footer_spacer := Control.new()
 	footer_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	footer.add_child(footer_spacer)
-	footer.add_child(_label("PRIMERA ZONA JUGABLE · SABANA", 13, Color("#b0b39f"), true))
+	footer.add_child(_label("WILD UNKNOWN", 13, Color("#b0b39f"), true))
 
-func _action_button(value: String, primary: bool) -> Button:
-	var button := Button.new()
-	button.text = value
-	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	button.focus_mode = Control.FOCUS_NONE
-	button.add_theme_font_size_override("font_size", 19 if primary else 17)
-	button.add_theme_color_override("font_color", IVORY)
-	button.add_theme_color_override("font_hover_color", Color.WHITE)
-	button.add_theme_color_override("font_pressed_color", IVORY)
-	var normal := _panel_style(Color(0.16, 0.22, 0.13, 0.96) if primary else Color(0.035, 0.055, 0.038, 0.78), Color(0.87, 0.70, 0.43, 0.85) if primary else Color(0.83, 0.80, 0.68, 0.42), 8)
-	button.add_theme_stylebox_override("normal", normal)
-	button.add_theme_stylebox_override("hover", _panel_style(Color(0.22, 0.29, 0.17, 0.98), Color(0.96, 0.79, 0.51, 0.95), 8))
-	button.add_theme_stylebox_override("pressed", _panel_style(Color(0.11, 0.16, 0.10, 1.0), AMBER, 8))
-	return button
+func _start_shift() -> void:
+	GameState.start_new_shift()
+	get_tree().change_scene_to_file(FieldScene)
 
 func _label(value: String, size: int, color: Color, strong: bool = false) -> Label:
 	var label := Label.new()
 	label.text = value
 	label.add_theme_font_size_override("font_size", size)
 	label.add_theme_color_override("font_color", color)
-	label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.32) if strong else Color(0, 0, 0, 0.0))
-	label.add_theme_constant_override("outline_size", 2 if strong else 0)
+	if strong:
+		label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.32))
+		label.add_theme_constant_override("outline_size", 2)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return label
 
-func _panel_style(color: Color, border: Color, radius: int) -> StyleBoxFlat:
+func _panel_style(color: Color, border: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = color
 	style.border_color = border
 	style.set_border_width_all(1)
-	style.set_corner_radius_all(radius)
+	style.set_corner_radius_all(8)
 	style.content_margin_left = 22
-	style.content_margin_right = 18
-	style.content_margin_top = 13
-	style.content_margin_bottom = 13
+	style.content_margin_right = 22
+	style.content_margin_top = 16
+	style.content_margin_bottom = 16
 	return style
-
-func _open_surveillance() -> void:
-	get_tree().change_scene_to_file(SurveillanceScene)
-
-func _open_field() -> void:
-	get_tree().change_scene_to_file(FieldScene)
