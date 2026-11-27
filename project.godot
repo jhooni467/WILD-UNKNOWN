@@ -1,0 +1,28 @@
+config_version=5
+
+[application]
+config/name="WILD UNKNOWN"
+config/description="A cinematic wildlife observation and slow-burn mystery experience."
+config/version="0.1.0"
+run/main_scene="res://scenes/ui/main_menu.tscn"
+config/features=PackedStringArray("4.4")
+config/icon="res://assets/branding/icon.svg"
+
+[autoload]
+GameState="*res://scripts/core/game_state.gd"
+
+[display]
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/size/window_width_override=1920
+window/size/window_height_override=1080
+window/size/mode=3
+window/stretch/mode="canvas_items"
+window/handheld/orientation=1
+
+[rendering]
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="mobile"
+textures/default_filters/anisotropic_filtering_level=4
+anti_aliasing/quality/msaa_3d=2
+environment/defaults/default_clear_color=Color(0.035, 0.047, 0.035, 1)
