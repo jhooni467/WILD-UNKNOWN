@@ -65,6 +65,7 @@ func _build_ground() -> void:
             _add_ground_vertex(surface, Vector3(x1, _height_at(x1, z0), z0), x1, z0)
     surface.generate_normals()
     var ground := MeshInstance3D.new()
+    ground.name = "Terrain"
     ground.mesh = surface.commit()
     var ground_material := StandardMaterial3D.new()
     ground_material.vertex_color_use_as_albedo = true
@@ -86,14 +87,18 @@ func _add_ground_vertex(surface: SurfaceTool, vertex: Vector3, x: float, z: floa
 func _height_at(x: float, z: float) -> float:
     return sin(x * 0.048) * 0.68 + cos(z * 0.052) * 0.58 + sin((x + z) * 0.024) * 0.48
 
+func ground_height(x: float, z: float) -> float:
+    return _height_at(x, z)
+
 func _build_waterhole() -> void:
+    var water_level := _height_at(-2.0, 4.0)
     var shore := MeshInstance3D.new()
     var shore_mesh := CylinderMesh.new()
     shore_mesh.top_radius = 7.9
     shore_mesh.bottom_radius = 8.3
     shore_mesh.height = 0.18
     shore.mesh = shore_mesh
-    shore.position = Vector3(-2.0, 0.14, 4.0)
+    shore.position = Vector3(-2.0, water_level - 0.03, 4.0)
     shore.scale = Vector3(1.0, 0.35, 0.70)
     shore.material_override = _material(Color(0.48, 0.39, 0.24))
     add_child(shore)
@@ -104,7 +109,7 @@ func _build_waterhole() -> void:
     water_mesh.bottom_radius = 7.0
     water_mesh.height = 0.12
     water.mesh = water_mesh
-    water.position = Vector3(-2.0, 0.22, 4.0)
+    water.position = Vector3(-2.0, water_level + 0.035, 4.0)
     water.scale = Vector3(1.0, 0.28, 0.70)
     var water_material := _material(Color(0.18, 0.30, 0.28), 0.22)
     water_material.metallic = 0.16
@@ -122,7 +127,7 @@ func _build_waterhole() -> void:
         reed_mesh.bottom_radius = 0.035
         reed_mesh.height = rng.randf_range(0.55, 1.15)
         reed.mesh = reed_mesh
-        reed.position = Vector3(-2.0 + cos(angle) * 8.0, 0.55, 4.0 + sin(angle) * 5.6)
+        reed.position = Vector3(-2.0 + cos(angle) * 8.0, water_level + 0.48, 4.0 + sin(angle) * 5.6)
         reed.rotation.z = rng.randf_range(-0.12, 0.12)
         reed.material_override = reed_material
         reed.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
