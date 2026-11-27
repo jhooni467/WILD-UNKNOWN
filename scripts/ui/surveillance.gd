@@ -168,12 +168,13 @@ func _build_camera_sidebar() -> Control:
     column.add_child(_label("CAMERA DIRECTORY", 11, AMBER, true))
     column.add_child(_label("SAVANNA SECTOR / 03 NODES", 9, MUTED))
     for id in ["CAM-01", "CAM-02", "CAM-03"]:
-        var button := _button(id + "   /   " + CAMERA_INFO[id]["name"], false)
+        var button := _button(id, false)
         button.custom_minimum_size = Vector2(0, 67)
         button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
         button.pressed.connect(_on_camera_selected.bind(id))
         camera_buttons[id] = button
         column.add_child(button)
+        column.add_child(_label(CAMERA_INFO[id]["name"], 10, IVORY, true))
         column.add_child(_label(CAMERA_INFO[id]["sector"], 9, MUTED, true))
 
     var line := HSeparator.new()
