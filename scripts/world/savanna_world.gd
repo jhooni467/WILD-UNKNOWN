@@ -8,6 +8,7 @@ func _ready() -> void:
     _build_environment()
     _build_ground()
     _build_waterhole()
+    _build_field_station()
     _build_grass()
     _build_acacia_line()
     _build_camera_installations()
@@ -190,6 +191,8 @@ func _build_grass() -> void:
         var z := rng.randf_range(-50.0, 58.0)
         if Vector2(x + 2.0, z - 4.0).length() < 10.0:
             x += 14.0
+        if absf(x) < 8.0 and z > 39.0 and z < 56.0:
+            continue
         var scale_value := rng.randf_range(0.55, 1.35)
         var basis := Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * scale_value)
         multi_mesh.set_instance_transform(i, Transform3D(basis, Vector3(x, _height_at(x, z) + 0.02, z)))
@@ -218,6 +221,8 @@ func _build_acacia_line() -> void:
         bush.mesh = mesh
         var x := rng.randf_range(-48.0, 48.0)
         var z := rng.randf_range(-42.0, 46.0)
+        if absf(x) < 8.0 and z > 39.0 and z < 56.0:
+            continue
         bush.position = Vector3(x, _height_at(x, z) + 0.44, z)
         bush.scale = Vector3(rng.randf_range(0.8, 1.5), 0.55, rng.randf_range(0.8, 1.4))
         bush.material_override = _material(Color(0.24, 0.31, 0.18))
@@ -325,6 +330,119 @@ func _spawn_first_wildlife() -> void:
         animal.position = animal_position
         animal.rotation.y = rng.randf_range(-0.7, 0.7)
         add_child(animal)
+
+
+func _build_field_station() -> void:
+    var base_height := _height_at(0.0, 48.0)
+    var station := Node3D.new()
+    station.name = "SectorAFieldStation"
+    station.position = Vector3(0.0, base_height, 48.0)
+    add_child(station)
+
+    var floor_material := _material(Color(0.34, 0.31, 0.23))
+    var wall_material := _material(Color(0.24, 0.29, 0.22))
+    var trim_material := _material(Color(0.13, 0.18, 0.14))
+    var metal_material := _material(Color(0.20, 0.23, 0.21), 0.68)
+    var wood_material := _material(Color(0.31, 0.25, 0.17))
+    var glass_material := StandardMaterial3D.new()
+    glass_material.albedo_color = Color(0.12, 0.20, 0.19, 0.72)
+    glass_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    glass_material.roughness = 0.24
+
+    _station_box(station, "Floor", Vector3(0, 0.12, 0), Vector3(12.0, 0.24, 10.0), floor_material, true)
+    _station_box(station, "WestWall", Vector3(-5.8, 1.82, 0), Vector3(0.38, 3.4, 10.0), wall_material, true)
+    _station_box(station, "EastWall", Vector3(5.8, 1.82, 0), Vector3(0.38, 3.4, 10.0), wall_material, true)
+    _station_box(station, "RearWall", Vector3(0, 1.82, 4.82), Vector3(12.0, 3.4, 0.38), wall_material, true)
+    _station_box(station, "FrontWallWest", Vector3(-4.25, 1.82, -4.82), Vector3(3.1, 3.4, 0.38), wall_material, true)
+    _station_box(station, "FrontWallEast", Vector3(4.25, 1.82, -4.82), Vector3(3.1, 3.4, 0.38), wall_material, true)
+    _station_box(station, "FrontLintel", Vector3(0, 3.18, -4.82), Vector3(2.2, 0.68, 0.38), trim_material, true)
+    _station_box(station, "Roof", Vector3(0, 3.58, 0), Vector3(12.5, 0.32, 10.5), trim_material, true)
+
+    _station_box(station, "WestWindow", Vector3(-5.57, 2.05, -1.15), Vector3(0.055, 1.12, 2.25), glass_material, false)
+    _station_box(station, "EastWindow", Vector3(5.57, 2.05, -1.15), Vector3(0.055, 1.12, 2.25), glass_material, false)
+    _station_box(station, "WestWindowSill", Vector3(-5.49, 1.42, -1.15), Vector3(0.28, 0.12, 2.45), wood_material, false)
+    _station_box(station, "EastWindowSill", Vector3(5.49, 1.42, -1.15), Vector3(0.28, 0.12, 2.45), wood_material, false)
+
+    _station_box(station, "EntrancePostWest", Vector3(-1.2, 1.55, -5.12), Vector3(0.16, 3.0, 0.18), trim_material, true)
+    _station_box(station, "EntrancePostEast", Vector3(1.2, 1.55, -5.12), Vector3(0.16, 3.0, 0.18), trim_material, true)
+    _station_box(station, "EntranceAwning", Vector3(0, 3.12, -5.75), Vector3(3.1, 0.18, 1.55), trim_material, true)
+
+    # Work desk and field equipment.
+    _station_box(station, "BriefingDeskTop", Vector3(-2.65, 0.92, -2.55), Vector3(2.25, 0.16, 1.08), wood_material, true)
+    for x_offset in [-3.55, -1.75]:
+        for z_offset in [-2.95, -2.15]:
+            _station_box(station, "DeskLeg", Vector3(x_offset, 0.48, z_offset), Vector3(0.12, 0.92, 0.12), metal_material, true)
+    _station_box(station, "Clipboard", Vector3(-2.65, 1.035, -2.58), Vector3(0.68, 0.045, 0.82), _material(Color(0.66, 0.55, 0.36)), false)
+    _station_box(station, "ClipboardClip", Vector3(-2.65, 1.07, -2.18), Vector3(0.18, 0.035, 0.08), metal_material, false)
+
+    _station_box(station, "TerminalDeskTop", Vector3(2.45, 0.92, -2.55), Vector3(2.35, 0.16, 1.08), wood_material, true)
+    for x_offset in [1.55, 3.35]:
+        for z_offset in [-2.95, -2.15]:
+            _station_box(station, "TerminalDeskLeg", Vector3(x_offset, 0.48, z_offset), Vector3(0.12, 0.92, 0.12), metal_material, true)
+    _station_box(station, "MonitorHousing", Vector3(2.48, 1.55, -2.85), Vector3(1.14, 0.70, 0.14), trim_material, false)
+    _station_box(station, "MonitorScreen", Vector3(2.48, 1.56, -2.765), Vector3(0.98, 0.53, 0.025), _material(Color(0.20, 0.34, 0.24), 0.32), false)
+    _station_box(station, "MonitorStand", Vector3(2.48, 1.17, -2.82), Vector3(0.20, 0.28, 0.18), metal_material, false)
+
+    _station_box(station, "RadioShelf", Vector3(-5.12, 1.72, 1.15), Vector3(0.9, 0.15, 1.7), wood_material, true)
+    _station_box(station, "RadioHousing", Vector3(-4.95, 2.03, 1.15), Vector3(0.48, 0.32, 0.62), metal_material, false)
+    _station_box(station, "RadioDisplay", Vector3(-4.70, 2.06, 1.15), Vector3(0.025, 0.14, 0.29), _material(Color(0.48, 0.59, 0.35), 0.28), false)
+    _station_box(station, "SupplyCabinet", Vector3(4.85, 1.36, 3.0), Vector3(1.35, 2.65, 1.1), trim_material, true)
+    _station_box(station, "CabinetDoor", Vector3(4.15, 1.36, 3.0), Vector3(0.035, 2.42, 0.90), wood_material, false)
+    
+    var interior_light := OmniLight3D.new()
+    interior_light.position = Vector3(0, 3.05, 0.2)
+    interior_light.light_color = Color(1.0, 0.78, 0.53)
+    interior_light.light_energy = 0.85
+    interior_light.omni_range = 11.0
+    station.add_child(interior_light)
+
+    _station_interactable(station, "briefing", "Parte de turno", "Leer las indicaciones de la ronda", Vector3(-2.65, 1.30, -2.5), Vector3(1.3, 0.9, 1.4))
+    _station_interactable(station, "terminal", "Terminal de cámaras", "Consultar las cámaras del sector", Vector3(2.45, 1.58, -2.7), Vector3(1.5, 1.35, 1.1))
+    _station_interactable(station, "radio", "Radio de campo", "Escuchar el canal de la reserva", Vector3(-4.65, 2.05, 1.15), Vector3(1.1, 1.2, 1.3))
+
+    # A small physical water-check station marks the first field task.
+    var water_height := _height_at(-11.0, 4.0)
+    _station_box(self, "WaterPointPost", Vector3(-11.0, water_height + 0.72, 4.0), Vector3(0.42, 1.44, 0.42), trim_material, true)
+    _station_box(self, "WaterPointGauge", Vector3(-10.72, water_height + 1.05, 4.0), Vector3(0.10, 0.48, 0.34), _material(Color(0.66, 0.54, 0.32)), false)
+    _station_interactable(self, "water_point", "Punto de agua", "Revisar el nivel de la charca", Vector3(-10.55, water_height + 0.90, 4.0), Vector3(1.4, 2.0, 1.4))
+
+func _station_box(parent: Node3D, node_name: String, position: Vector3, box_size: Vector3, material: Material, collidable: bool) -> void:
+    var visual := MeshInstance3D.new()
+    visual.name = node_name
+    var mesh := BoxMesh.new()
+    mesh.size = box_size
+    visual.mesh = mesh
+    visual.position = position
+    visual.material_override = material
+    visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+    parent.add_child(visual)
+    if collidable:
+        var body := StaticBody3D.new()
+        body.name = node_name + "Collision"
+        body.position = position
+        var collision := CollisionShape3D.new()
+        var shape := BoxShape3D.new()
+        shape.size = box_size
+        collision.shape = shape
+        body.add_child(collision)
+        parent.add_child(body)
+
+func _station_interactable(parent: Node3D, action_id: String, title: String, detail: String, position: Vector3, area_size: Vector3) -> void:
+    var area := Area3D.new()
+    area.name = "Interact_" + action_id
+    area.position = position
+    area.collision_layer = 2
+    area.collision_mask = 0
+    area.add_to_group("world_interactable")
+    area.set_meta("action_id", action_id)
+    area.set_meta("prompt_title", title)
+    area.set_meta("prompt_detail", detail)
+    var collision := CollisionShape3D.new()
+    var shape := BoxShape3D.new()
+    shape.size = area_size
+    collision.shape = shape
+    area.add_child(collision)
+    parent.add_child(area)
 
 func _material(color: Color, roughness: float = 0.92) -> StandardMaterial3D:
     var material := StandardMaterial3D.new()
