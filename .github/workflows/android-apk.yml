@@ -3,9 +3,29 @@ name: WILD UNKNOWN - Android APK
 on:
   push:
     branches: [main]
+    paths:
+      - "**/*.gd"
+      - "**/*.tscn"
+      - "**/*.tres"
+      - "**/*.gdshader"
+      - "project.godot"
+      - "export_presets.cfg"
+      - ".github/workflows/android-apk.yml"
   pull_request:
     branches: [main]
+    paths:
+      - "**/*.gd"
+      - "**/*.tscn"
+      - "**/*.tres"
+      - "**/*.gdshader"
+      - "project.godot"
+      - "export_presets.cfg"
+      - ".github/workflows/android-apk.yml"
   workflow_dispatch:
+
+concurrency:
+  group: wild-unknown-android-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
