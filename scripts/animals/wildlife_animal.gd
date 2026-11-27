@@ -13,6 +13,26 @@ func _ready() -> void:
         _build_zebra()
     else:
         _build_giraffe()
+    _create_observation_target()
+
+func _create_observation_target() -> void:
+    var area := Area3D.new()
+    area.name = "ObservationTarget"
+    area.collision_layer = 2
+    area.collision_mask = 0
+    area.add_to_group("world_interactable")
+    area.set_meta("action_id", "observe_animal")
+    area.set_meta("animal_id", animal_id)
+    area.set_meta("species", species)
+    area.set_meta("prompt_title", "Observar " + ("jirafa" if species == "giraffe" else "cebra"))
+    area.set_meta("prompt_detail", animal_id + " · Registrar comportamiento")
+    area.position = Vector3(0, 2.0 if species == "giraffe" else 1.35, 0)
+    var collision := CollisionShape3D.new()
+    var sphere := SphereShape3D.new()
+    sphere.radius = 2.15 if species == "giraffe" else 1.55
+    collision.shape = sphere
+    area.add_child(collision)
+    add_child(area)
 
 func _process(delta: float) -> void:
     _clock += delta
